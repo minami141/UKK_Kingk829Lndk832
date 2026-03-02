@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UK Honeymoon Guide 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+        
+        body { 
+            font-family: 'Noto Sans JP', sans-serif; 
+            background-color: #f8f7f4; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        h1, h2, h3, .serif { 
+            font-family: 'Noto Serif JP', serif; 
+        }
+
+        .tab-active { 
+            border-bottom: 2px solid #1e293b; 
+            color: #1e293b; 
+            font-weight: 600;
+        }
+
+        .card-premium {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px -2px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .details-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        .card-premium.expanded .details-content {
+            max-height: 1000px;
+            opacity: 1;
+            padding-top: 12px;
+        }
+
+        .chevron-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .card-premium.expanded .chevron-icon {
+            transform: rotate(180deg);
+        }
+
+        .accent-border-london { border-left: 4px solid #1e293b; }
+        .accent-border-liverpool { border-left: 4px solid #78350f; }
+        .accent-border-edinburgh { border-left: 4px solid #334155; }
+        .accent-border-return { border-left: 4px solid #94a3b8; }
+
+        .delete-btn { opacity: 0.3; transition: all 0.2s; }
+        .item-row:hover .delete-btn { opacity: 1; color: #ef4444; }
+        
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 16px;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #334155;
+            font-weight: 500;
+            transition: all 0.2s;
+            width: 100%;
+            justify-content: center;
+        }
+        .btn-link:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md border-b sticky top-0 z-50">
+        <div class="max-w-md mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-lg tracking-widest text-slate-900 font-bold uppercase">UK Journey</h1>
+            <span class="text-[10px] tracking-widest border border-slate-300 text-slate-500 px-2 py-0.5 rounded uppercase font-bold">2026</span>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto p-4">
+        
+        <!-- Navigation Tabs -->
+        <div class="flex mb-6 text-[10px] tracking-widest uppercase text-slate-400 border-b border-slate-100 overflow-x-auto whitespace-nowrap">
+            <button onclick="switchTab('itinerary')" id="tab-itinerary" class="flex-1 px-4 py-3 text-center tab-active">Itinerary</button>
+            <button onclick="switchTab('todo')" id="tab-todo" class="flex-1 px-4 py-3 text-center">To Do</button>
+            <button onclick="switchTab('packing')" id="tab-packing" class="flex-1 px-4 py-3 text-center">Packing</button>
+            <button onclick="switchTab('budget')" id="tab-budget" class="flex-1 px-4 py-3 text-center">Budget</button>
+        </div>
+
+        <!-- Section: Itinerary -->
+        <div id="section-itinerary" class="space-y-4">
+            <div class="flex items-baseline justify-between mb-2">
+                <h2 class="text-xl font-bold text-slate-900">Schedule</h2>
+                <span class="text-xs text-slate-400">4.23 — 5.02</span>
+            </div>
+            
+            <div id="itinerary-cards" class="space-y-3">
+                <!-- Cards rendered via JS -->
+            </div>
+        </div>
+
+        <!-- Section: Budget -->
+        <div id="section-budget" class="hidden space-y-4">
+            <div class="flex justify-between items-end mb-4">
+                <h2 class="text-xl font-bold text-slate-900">Budget</h2>
+                <button onclick="openAddBudgetModal()" class="text-[10px] tracking-widest uppercase font-bold text-slate-400 border-b border-slate-300 pb-0.5">+ Add Expense</button>
+            </div>
+            <div class="bg-slate-900 rounded-2xl p-6 text-white shadow-xl mb-6">
+                <p class="text-[10px] uppercase tracking-[0.2em] text-slate-400 mb-1 font-bold">Total Estimated</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-3xl font-light">¥</span>
+                    <span id="total-amount" class="text-4xl font-bold tracking-tight">0</span>
+                </div>
+            </div>
+            <div id="budget-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Section: Generic Lists -->
+        <div id="section-lists" class="hidden space-y-4">
+            <div class="flex justify-between items-end mb-2">
+                <h2 id="list-title" class="text-xl font-bold text-slate-900"></h2>
+                <button onclick="openAddModal()" class="text-[10px] tracking-widest uppercase font-bold text-slate-400 border-b border-slate-300 pb-0.5">+ Add Item</button>
+            </div>
+            <div id="list-container" class="space-y-2"></div>
+        </div>
+    </main>
+
+    <!-- Modal: Edit Information -->
+    <div id="edit-hotel-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
+            <h3 class="text-base font-bold mb-4">情報の編集</h3>
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Title</label>
+                    <input type="text" id="edit-hotel-title" class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Hotel / Location Name</label>
+                    <input type="text" id="edit-hotel-name" class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Room Type / Details</label>
+                    <input type="text" id="edit-hotel-room" class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Link 1 Label</label>
+                        <input type="text" id="edit-link1-label" placeholder="例: 公式サイト" class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Link 1 URL</label>
+                        <input type="text" id="edit-link1-url" placeholder="https://..." class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Link 2 Label</label>
+                        <input type="text" id="edit-link2-label" placeholder="例: 地図" class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Link 2 URL</label>
+                        <input type="text" id="edit-link2-url" placeholder="https://..." class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeEditHotelModal()" class="flex-1 py-3 text-xs tracking-widest uppercase font-bold text-slate-400">Cancel</button>
+                <button onclick="saveHotelEdit()" class="flex-1 py-3 bg-slate-900 rounded-xl text-xs tracking-widest uppercase font-bold text-white">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals for Lists -->
+    <div id="modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+            <h3 class="text-base font-bold mb-4">アイテムを追加</h3>
+            <input type="text" id="new-item-text" placeholder="詳細を入力..." class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm mb-4 outline-none">
+            <div class="flex gap-3">
+                <button onclick="closeAddModal()" class="flex-1 py-3 text-xs tracking-widest uppercase font-bold text-slate-400">Cancel</button>
+                <button onclick="addNewItem()" class="flex-1 py-3 bg-slate-900 rounded-xl text-xs tracking-widest uppercase font-bold text-white">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="budget-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+            <h3 class="text-base font-bold mb-4">費用を追加</h3>
+            <div class="space-y-3 mb-4">
+                <input type="text" id="budget-name" placeholder="項目名" class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+                <input type="number" id="budget-value" placeholder="金額 (¥)" class="w-full p-3 bg-slate-50 border-none rounded-xl text-sm outline-none">
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeAddBudgetModal()" class="flex-1 py-3 text-xs tracking-widest uppercase font-bold text-slate-400">Cancel</button>
+                <button onclick="addBudgetItem()" class="flex-1 py-3 bg-slate-900 rounded-xl text-xs tracking-widest uppercase font-bold text-white">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let appState = {
+            currentTab: 'itinerary',
+            editingHotelId: null,
+            itinerary: JSON.parse(localStorage.getItem('uk_itinerary_v4')) || [
+                { 
+                    id: 'london', 
+                    dates: 'Apr 23 — Apr 27', 
+                    location: 'London', 
+                    title: 'ロンドン滞在',
+                    hotel: 'The Tower Hotel',
+                    room: 'Standard Double Tower Bridge View',
+                    accent: 'accent-border-london',
+                    links: [
+                        { label: 'Official Website', url: 'https://www.towerhotellondon.com/' },
+                        { label: 'Google Maps', url: 'https://maps.app.goo.gl/rLwXJzYp7S1tqXp98' }
+                    ]
+                },
+                { 
+                    id: 'liverpool', 
+                    dates: 'Apr 27 — Apr 29', 
+                    location: 'Liverpool', 
+                    title: 'リヴァプール滞在',
+                    hotel: 'Hard Days Night Hotel',
+                    room: 'Luxury Room',
+                    accent: 'accent-border-liverpool',
+                    links: [
+                        { label: 'Official Website', url: 'https://www.harddaysnighthotel.com/' },
+                        { label: 'Beatles Tour Info', url: 'https://www.cavernclub.com/magical-mystery-tour/' }
+                    ]
+                },
+                { 
+                    id: 'edinburgh', 
+                    dates: 'Apr 29 — May 01', 
+                    location: 'Edinburgh', 
+                    title: 'エディンバラ滞在',
+                    hotel: 'Apex City of Edinburgh Hotel',
+                    room: 'Castle View Room',
+                    accent: 'accent-border-edinburgh',
+                    links: [
+                        { label: 'Castle Tickets', url: 'https://www.edinburghcastle.scot/' }
+                    ]
+                },
+                { 
+                    id: 'gatwick', 
+                    dates: 'May 01 — May 02', 
+                    location: 'Gatwick', 
+                    title: '空港周辺滞在',
+                    hotel: 'Hilton London Gatwick Airport',
+                    room: 'Standard Room',
+                    accent: 'accent-border-return',
+                    links: [
+                        { label: 'Airport Map', url: 'https://www.gatwickairport.com/at-the-airport/passenger-facilities/airport-maps/' }
+                    ]
+                }
+            ],
+            todo: JSON.parse(localStorage.getItem('uk_todo')) || [
+                { id: 1, text: "英国ETA（電子渡航認証）の申請", checked: false },
+                { id: 2, text: "ロンドン〜リヴァプール間の列車予約", checked: false },
+                { id: 3, text: "エディンバラ城の予約", checked: false }
+            ],
+            packing: JSON.parse(localStorage.getItem('uk_packing')) || [
+                { id: 101, text: "パスポート（原本・写し）", checked: false },
+                { id: 102, text: "BFタイプ変換プラグ", checked: false },
+                { id: 103, text: "雨具（軽量折りたたみ傘）", checked: false }
+            ],
+            budget: JSON.parse(localStorage.getItem('uk_budget')) || [
+                { id: 201, name: "The Tower Hotel", value: 125000 },
+                { id: 202, name: "Flight Tickets", value: 450000 }
+            ]
+        };
+
+        function switchTab(tab) {
+            appState.currentTab = tab;
+            document.getElementById('section-itinerary').classList.add('hidden');
+            document.getElementById('section-budget').classList.add('hidden');
+            document.getElementById('section-lists').classList.add('hidden');
+
+            if (tab === 'itinerary') {
+                document.getElementById('section-itinerary').classList.remove('hidden');
+                renderItinerary();
+            } else if (tab === 'budget') {
+                document.getElementById('section-budget').classList.remove('hidden');
+                renderBudget();
+            } else {
+                document.getElementById('section-lists').classList.remove('hidden');
+                renderList();
+            }
+            
+            ['itinerary', 'todo', 'packing', 'budget'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) el.classList.toggle('tab-active', t === tab);
+            });
+        }
+
+        function renderItinerary() {
+            const container = document.getElementById('itinerary-cards');
+            container.innerHTML = '';
+            appState.itinerary.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `card-premium p-4 ${item.accent}`;
+                
+                let linkHtml = '';
+                if (item.links && item.links.length > 0) {
+                    linkHtml = '<div class="grid grid-cols-1 gap-2 mt-4">';
+                    item.links.forEach(link => {
+                        if (link.label && link.url) {
+                            linkHtml += `
+                                <a href="${link.url}" target="_blank" class="btn-link" onclick="event.stopPropagation()">
+                                    <span>${link.label}</span>
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                </a>`;
+                        }
+                    });
+                    linkHtml += '</div>';
+                }
+
+                div.innerHTML = `
+                    <div class="cursor-pointer" onclick="this.parentElement.classList.toggle('expanded')">
+                        <div class="flex justify-between items-center mb-0.5">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase">${item.dates}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[9px] uppercase tracking-wider bg-slate-50 px-1.5 py-0.5 rounded text-slate-500 font-medium">${item.location}</span>
+                                <svg class="chevron-icon w-3 h-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </div>
+                        </div>
+                        <p class="text-sm font-medium text-slate-800">${item.title}</p>
+                    </div>
+                    
+                    <div class="details-content border-t border-slate-50 mt-2">
+                        <div class="space-y-3">
+                            <div class="bg-slate-50 p-4 rounded-xl">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="flex-1 mr-2">
+                                        <p class="text-[10px] text-slate-400 uppercase font-bold">Accommodation / Location</p>
+                                        <p class="text-[13px] text-slate-700 font-bold">${item.hotel || 'No name'}</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">${item.room || ''}</p>
+                                    </div>
+                                    <button onclick="openEditHotelModal('${item.id}')" class="text-[10px] text-blue-500 font-bold uppercase hover:underline flex-shrink-0">Edit</button>
+                                </div>
+                                ${linkHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function openEditHotelModal(id) {
+            appState.editingHotelId = id;
+            const item = appState.itinerary.find(i => i.id === id);
+            document.getElementById('edit-hotel-title').value = item.title || '';
+            document.getElementById('edit-hotel-name').value = item.hotel || '';
+            document.getElementById('edit-hotel-room').value = item.room || '';
+            document.getElementById('edit-link1-label').value = item.links?.[0]?.label || '';
+            document.getElementById('edit-link1-url').value = item.links?.[0]?.url || '';
+            document.getElementById('edit-link2-label').value = item.links?.[1]?.label || '';
+            document.getElementById('edit-link2-url').value = item.links?.[1]?.url || '';
+            document.getElementById('edit-hotel-modal').classList.remove('hidden');
+        }
+
+        function closeEditHotelModal() {
+            document.getElementById('edit-hotel-modal').classList.add('hidden');
+        }
+
+        function saveHotelEdit() {
+            const item = appState.itinerary.find(i => i.id === appState.editingHotelId);
+            if (item) {
+                item.title = document.getElementById('edit-hotel-title').value;
+                item.hotel = document.getElementById('edit-hotel-name').value;
+                item.room = document.getElementById('edit-hotel-room').value;
+                item.links = [
+                    { label: document.getElementById('edit-link1-label').value, url: document.getElementById('edit-link1-url').value },
+                    { label: document.getElementById('edit-link2-label').value, url: document.getElementById('edit-link2-url').value }
+                ].filter(l => l.label || l.url);
+                
+                saveData();
+                renderItinerary();
+                closeEditHotelModal();
+            }
+        }
+
+        function renderBudget() {
+            const container = document.getElementById('budget-list');
+            const totalEl = document.getElementById('total-amount');
+            container.innerHTML = '';
+            let total = 0;
+            appState.budget.forEach(item => {
+                total += item.value;
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center p-4 bg-white rounded-xl border border-slate-100 item-row shadow-sm";
+                div.innerHTML = `
+                    <div>
+                        <p class="text-sm font-medium text-slate-800">${item.name}</p>
+                        <p class="text-[11px] text-slate-400">¥${item.value.toLocaleString()}</p>
+                    </div>
+                    <button onclick="deleteBudgetItem(${item.id})" class="delete-btn p-2 rounded-full hover:bg-red-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>`;
+                container.appendChild(div);
+            });
+            totalEl.innerText = total.toLocaleString();
+        }
+
+        function renderList() {
+            const container = document.getElementById('list-container');
+            const title = document.getElementById('list-title');
+            container.innerHTML = '';
+            const listKey = appState.currentTab; 
+            title.innerText = listKey === 'todo' ? 'To Do' : 'Packing';
+            
+            appState[listKey].forEach(item => {
+                const div = document.createElement('div');
+                div.className = "item-row flex items-center p-4 bg-white rounded-xl border border-slate-100 shadow-sm";
+                div.innerHTML = `
+                    <div class="cursor-pointer flex-1 flex items-center" onclick="toggleItem(${item.id})">
+                        <div class="w-5 h-5 border-2 border-slate-200 rounded-md mr-3 flex items-center justify-center ${item.checked ? 'bg-slate-900 border-slate-900' : ''}">
+                             <svg class="w-3 h-3 text-white ${item.checked ? 'opacity-100' : 'opacity-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <span class="text-sm text-slate-600 ${item.checked ? 'line-through text-slate-300' : ''}">${item.text}</span>
+                    </div>
+                    <button onclick="deleteItem(${item.id})" class="delete-btn p-2 rounded-full hover:bg-slate-100">
+                        <svg class="w-4 h-4 text-slate-300 hover:text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>`;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleItem(id) {
+            const listKey = appState.currentTab;
+            const item = appState[listKey].find(i => i.id === id);
+            if (item) { item.checked = !item.checked; saveData(); renderList(); }
+        }
+
+        function deleteItem(id) {
+            const listKey = appState.currentTab;
+            appState[listKey] = appState[listKey].filter(i => i.id !== id);
+            saveData(); renderList();
+        }
+
+        function addBudgetItem() {
+            const name = document.getElementById('budget-name').value.trim();
+            const val = parseInt(document.getElementById('budget-value').value);
+            if (!name || isNaN(val)) return;
+            appState.budget.push({ id: Date.now(), name, value: val });
+            saveData(); renderBudget(); closeAddBudgetModal();
+        }
+
+        function deleteBudgetItem(id) {
+            appState.budget = appState.budget.filter(i => i.id !== id);
+            saveData(); renderBudget();
+        }
+
+        function addNewItem() {
+            const text = document.getElementById('new-item-text').value.trim();
+            if (!text) return;
+            appState[appState.currentTab].push({ id: Date.now(), text, checked: false });
+            saveData(); renderList(); closeAddModal();
+            document.getElementById('new-item-text').value = '';
+        }
+
+        function saveData() {
+            localStorage.setItem('uk_todo', JSON.stringify(appState.todo));
+            localStorage.setItem('uk_packing', JSON.stringify(appState.packing));
+            localStorage.setItem('uk_budget', JSON.stringify(appState.budget));
+            localStorage.setItem('uk_itinerary_v4', JSON.stringify(appState.itinerary));
+        }
+
+        function openAddModal() { document.getElementById('modal').classList.remove('hidden'); }
+        function closeAddModal() { document.getElementById('modal').classList.add('hidden'); }
+        function openAddBudgetModal() { document.getElementById('budget-modal').classList.remove('hidden'); }
+        function closeAddBudgetModal() { document.getElementById('budget-modal').classList.add('hidden'); }
+
+        window.onload = () => switchTab('itinerary');
+    </script>
+</body>
+</html>
